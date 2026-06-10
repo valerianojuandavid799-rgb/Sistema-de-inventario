@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Inventario Básico</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: linear-gradient(135deg, #1d3557, #457b9d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .contenedor {
+            width: 100%;
+            max-width: 1000px;
+            background: white;
+            border-radius: 18px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1d3557;
+            margin-top: 0;
+        }
+
+        .subtitulo {
+            text-align: center;
+            color: #555;
+            margin-bottom: 25px;
+        }
+
+        .paneles {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .panel {
+            border: 2px solid #e5e5e5;
+            border-radius: 14px;
+            padding: 18px;
+            background: #f8f9fa;
+        }
+
+        .panel h2 {
+            margin-top: 0;
+            color: #1d3557;
+            font-size: 20px;
+            border-bottom: 2px solid #457b9d;
+            padding-bottom: 8px;
+        }
+
+        label {
+            display: block;
+            margin-top: 12px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border: 1px solid #bbb;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 15px;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            transform: scale(1.02);
+            opacity: 0.92;
+        }
+
+        .btn-registrar { background: #2a9d8f; }
+        .btn-entrada { background: #1d70b8; }
+        .btn-salida { background: #e76f51; }
+        .btn-limpiar { background: #6c757d; }
+
+        .mensaje {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            background: #e9f5ff;
+            color: #1d3557;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th {
+            background: #1d3557;
+            color: white;
+            padding: 12px;
+        }
+
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+            text-align: center;
+        }
+
+        .bajo { color: #e63946; font-weight: bold; }
+        .normal { color: #2a9d8f; font-weight: bold; }
+
+        .resumen {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .caja-resumen {
+            background: #f1faee;
+            border-left: 5px solid #2a9d8f;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .caja-resumen strong {
+            display: block;
+            font-size: 22px;
+            color: #1d3557;
+        }
+
+        @media (max-width: 800px) {
+            .paneles {
+                grid-template-columns: 1fr;
+            }
+
+            .resumen {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="contenedor">
+        <h1>Sistema de Inventario Básico</h1>
+        <p class="subtitulo">Registro de productos, entradas de stock, salidas de stock y reporte general.</p>
+
+        <div class="paneles">
+            <div class="panel">
+                <h2>1. Registrar producto</h2>
+                <label>Nombre del producto:</label>
+                <input type="text" id="nombreProducto" placeholder="Ejemplo: Cuaderno">
+
+                <label>Stock inicial:</label>
+                <input type="number" id="stockInicial" placeholder="Ejemplo: 20" min="0">
+
+                <button class="btn-registrar" onclick="registrarProducto()">Registrar producto</button>
+
+                <h2>2. Entrada de stock</h2>
+                <label>Producto:</label>
+                <select id="productoEntrada"></select>
+
+                <label>Cantidad que ingresa:</label>
+                <input type="number" id="cantidadEntrada" placeholder="Ejemplo: 10" min="1">
+
+                <button class="btn-entrada" onclick="entradaStock()">Aumentar stock</button>
+
+                <h2>3. Salida de stock</h2>
+                <label>Producto:</label>
+                <select id="productoSalida"></select>
+
+                <label>Cantidad que sale:</label>
+                <input type="number" id="cantidadSalida" placeholder="Ejemplo: 5" min="1">
+
+                <button class="btn-salida" onclick="salidaStock()">Disminuir stock</button>
+                <button class="btn-limpiar" onclick="limpiarInventario()">Limpiar inventario</button>
+
+                <div id="mensaje" class="mensaje">Esperando una acción...</div>
+            </div>
+
+            <div class="panel">
+                <h2>4. Reporte de inventario</h2>
+
+                <div class="resumen">
+                    <div class="caja-resumen">
+                        <strong id="totalProductos">0</strong>
+                        Productos
+                    </div>
+                    <div class="caja-resumen">
+                        <strong id="totalStock">0</strong>
+                        Stock total
+                    </div>
+                    <div class="caja-resumen">
+                        <strong id="stockBajo">0</strong>
+                        Stock bajo
+                    </div>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>N°</th>
+                            <th>Producto</th>
+                            <th>Stock</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaInventario">
+                        <tr>
+                            <td colspan="4">No hay productos registrados.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let productos = [];
+        let stocks = [];
+
+        function mostrarMensaje(texto) {
+            document.getElementById("mensaje").textContent = texto;
+        }
+
+        function registrarProducto() {
+            let nombre = document.getElementById("nombreProducto").value.trim();
+            let stock = document.getElementById("stockInicial").value;
+
+            if (nombre === "" || stock === "") {
+                mostrarMensaje("Error: completa el nombre y el stock inicial.");
+                return;
+            }
+
+            stock = parseInt(stock);
+
+            if (stock < 0) {
+                mostrarMensaje("Error: el stock no puede ser negativo.");
+                return;
+            }
+
+            if (productos.includes(nombre)) {
+                mostrarMensaje("Error: ese producto ya está registrado.");
+                return;
+            }
+
+            productos.push(nombre);
+            stocks.push(stock);
+
+            document.getElementById("nombreProducto").value = "";
+            document.getElementById("stockInicial").value = "";
+
+            mostrarMensaje("Producto registrado correctamente.");
+            actualizarReporte();
+        }
+
+        function entradaStock() {
+            let producto = document.getElementById("productoEntrada").value;
+            let cantidad = document.getElementById("cantidadEntrada").value;
+
+            if (producto === "" || cantidad === "") {
+                mostrarMensaje("Error: selecciona un producto e ingresa una cantidad.");
+                return;
+            }
+
+            cantidad = parseInt(cantidad);
+
+            if (cantidad <= 0) {
+                mostrarMensaje("Error: la cantidad debe ser mayor que cero.");
+                return;
+            }
+
+            let posicion = productos.indexOf(producto);
+            stocks[posicion] = stocks[posicion] + cantidad;
+
+            document.getElementById("cantidadEntrada").value = "";
+            mostrarMensaje("Entrada de stock registrada correctamente.");
+            actualizarReporte();
+        }
+
+        function salidaStock() {
+            let producto = document.getElementById("productoSalida").value;
+            let cantidad = document.getElementById("cantidadSalida").value;
+
+            if (producto === "" || cantidad === "") {
+                mostrarMensaje("Error: selecciona un producto e ingresa una cantidad.");
+                return;
+            }
+
+            cantidad = parseInt(cantidad);
+            let posicion = productos.indexOf(producto);
+
+            if (cantidad <= 0) {
+                mostrarMensaje("Error: la cantidad debe ser mayor que cero.");
+                return;
+            }
+
+            if (cantidad > stocks[posicion]) {
+                mostrarMensaje("Error: no hay suficiente stock para realizar la salida.");
+                return;
+            }
+
+            stocks[posicion] = stocks[posicion] - cantidad;
+
+            document.getElementById("cantidadSalida").value = "";
+            mostrarMensaje("Salida de stock registrada correctamente.");
+            actualizarReporte();
+        }
+
+        function actualizarReporte() {
+            let tabla = document.getElementById("tablaInventario");
+            let entrada = document.getElementById("productoEntrada");
+            let salida = document.getElementById("productoSalida");
+
+            tabla.innerHTML = "";
+            entrada.innerHTML = "";
+            salida.innerHTML = "";
+
+            let totalStock = 0;
+            let stockBajo = 0;
+
+            if (productos.length === 0) {
+                tabla.innerHTML = '<tr><td colspan="4">No hay productos registrados.</td></tr>';
+            }
+
+            for (let i = 0; i < productos.length; i++) {
+                totalStock = totalStock + stocks[i];
+
+                let estado = "Normal";
+                let clase = "normal";
+
+                if (stocks[i] <= 5) {
+                    estado = "Stock bajo";
+                    clase = "bajo";
+                    stockBajo = stockBajo + 1;
+                }
+
+                tabla.innerHTML += `
+                    <tr>
+                        <td>${i + 1}</td>
+                        <td>${productos[i]}</td>
+                        <td>${stocks[i]}</td>
+                        <td class="${clase}">${estado}</td>
+                    </tr>
+                `;
+
+                entrada.innerHTML += `<option value="${productos[i]}">${productos[i]}</option>`;
+                salida.innerHTML += `<option value="${productos[i]}">${productos[i]}</option>`;
+            }
+
+            document.getElementById("totalProductos").textContent = productos.length;
+            document.getElementById("totalStock").textContent = totalStock;
+            document.getElementById("stockBajo").textContent = stockBajo;
+        }
+
+        function limpiarInventario() {
+            productos = [];
+            stocks = [];
+            mostrarMensaje("Inventario limpiado correctamente.");
+            actualizarReporte();
+        }
+
+        actualizarReporte();
+    </script>
+</body>
+</html>
